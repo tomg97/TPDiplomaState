@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Ejemplo2/Ejemplo2.csproj" />
+  <Project Path="TPDiplomaState/Ejemplo1.csproj" />
+</Solution>
