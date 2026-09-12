@@ -3,12 +3,16 @@
 namespace TPDiplomaState {
     
     public interface IEstadoMaquina {
+        // Interfaz de estado. De esta clase se derivan los estados que implementan
+        // el comportamiento de la máquina expendedora según el estado pasado en la firma
         void InsertarDinero(MaquinaExpendedora maquina);
         void RetirarDinero(MaquinaExpendedora maquina);
         void EmitirProducto(MaquinaExpendedora maquina);
     }
 
     public class MaquinaExpendedora {
+        // Clase contexto. Representa la máquina expendedora y mantiene una referencia al estado actual
+        // Además, conoce como cambiar de estado y delega el comportamiento a la clase de estado correspondiente
         public int Stock { get; set; }
         private IEstadoMaquina _estadoActual;
 
@@ -29,15 +33,17 @@ namespace TPDiplomaState {
     }
 
     public class EstadoSinDinero : IEstadoMaquina {
+        // Implementación concreta de estado
         public void InsertarDinero(MaquinaExpendedora maquina) {
             Console.WriteLine("Dinero ingresado exitosamente.");
-            maquina.CambiarEstado(new EstadoConDinero());
+            maquina.CambiarEstado(new EstadoConDinero()); // Un estado concreto también puede cambiar a otro estado concreto
         }
         public void RetirarDinero(MaquinaExpendedora maquina) => Console.WriteLine("No se puede devolver importe. No hay dinero ingresado.");
         public void EmitirProducto(MaquinaExpendedora maquina) => Console.WriteLine("Por favor ingrese dinero primero.");
     }
 
     public class EstadoConDinero : IEstadoMaquina {
+        // Implementación concreta de estado
         public void InsertarDinero(MaquinaExpendedora maquina) => Console.WriteLine("Ya hay dinero ingresado, por favor emita un producto.");
         public void RetirarDinero(MaquinaExpendedora maquina) {
             Console.WriteLine("Devolviendo las monedas... (Mecanismo de expulsión)");
@@ -48,19 +54,22 @@ namespace TPDiplomaState {
             maquina.Stock--;
 
             if (maquina.Stock > 0)
-                maquina.CambiarEstado(new EstadoSinDinero());
+                maquina.CambiarEstado(new EstadoSinDinero()); // Un estado concreto también puede cambiar a otro estado concreto
             else
                 maquina.CambiarEstado(new EstadoSinStock());
         }
     }
 
     public class EstadoSinStock : IEstadoMaquina {
+        // Implementación concreta de estado
         public void InsertarDinero(MaquinaExpendedora maquina) => Console.WriteLine("Máquina vacía. Le rechazamos la moneda.");
         public void RetirarDinero(MaquinaExpendedora maquina) => Console.WriteLine("No se ingresó dinero.");
         public void EmitirProducto(MaquinaExpendedora maquina) => Console.WriteLine("No quedan productos...");
     }
 
     public class Program {
+        // Cliente. Interactúa con la máquina expendedora a través de la interfaz de estado
+        // sin conocer los detalles de implementación de cada estado.
         public static void Main(string[] args) {
             Console.Clear();
             Console.WriteLine("=== MÁQUINA DE CAFÉ (Ejemplo 1) ===");
